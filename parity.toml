@@ -1,0 +1,378 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "diglactic/laravel-breadcrumbs"
+version = "10.1.0"
+commit = "64245821155ccfe721832898840408ee6136db31"     # the full commit SHA of that release
+license = "MIT"
+url = "https://github.com/diglactic/laravel-breadcrumbs"
+
+[fixtures]
+# The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
+# copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
+count = 207
+source = "github.com/bowerbird-si/oxblade-breadcrumbs@9944b9549fbc6fd11803387927b64160f3ce4418:conformance/fixtures"
+path = "testdata/conformance"
+
+[parity]
+level = "partial"
+verified = 2026-12-14
+
+# The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
+# row's status and tests for this port; the ids stay the owner's.
+
+[[ability]]
+id = "manager.for"
+upstream = "Breadcrumbs::for(string $name, callable $callback): void"
+status = "planned"
+core = true
+
+[[ability]]
+id = "manager.before"
+upstream = "Breadcrumbs::before(callable $callback): void"
+status = "planned"
+core = true
+
+[[ability]]
+id = "manager.after"
+upstream = "Breadcrumbs::after(callable $callback): void"
+status = "planned"
+core = true
+
+[[ability]]
+id = "manager.exists"
+upstream = "Breadcrumbs::exists(?string $name = null): bool"
+status = "planned"
+core = true
+
+[[ability]]
+id = "manager.generate"
+upstream = "Breadcrumbs::generate(?string $name = null, ...$params): Collection"
+status = "planned"
+core = true
+
+[[ability]]
+id = "manager.view"
+upstream = "Breadcrumbs::view(string $view, ?string $name = null, ...$params): View"
+status = "planned"
+core = true
+
+[[ability]]
+id = "manager.render"
+upstream = "Breadcrumbs::render(?string $name = null, ...$params): View"
+status = "planned"
+core = true
+
+[[ability]]
+id = "manager.current"
+upstream = "Breadcrumbs::current(): ?object, the last breadcrumb whose `current` data is not false"
+status = "planned"
+core = true
+
+[[ability]]
+id = "manager.set-current-route"
+upstream = "Breadcrumbs::setCurrentRoute(string $name, ...$params): void"
+status = "planned"
+core = false
+
+[[ability]]
+id = "manager.clear-current-route"
+upstream = "Breadcrumbs::clearCurrentRoute(): void"
+status = "planned"
+core = false
+
+[[ability]]
+id = "manager.macros"
+upstream = "Macroable: Breadcrumbs::macro(), mixin(), hasMacro(), flushMacros()"
+status = "planned"
+core = false
+
+[[ability]]
+id = "manager.set-current-route-lifetime"
+upstream = "Breadcrumbs::setCurrentRoute() keeps the override until clearCurrentRoute() runs"
+status = "planned"
+core = false
+
+[[ability]]
+id = "generator.generate"
+upstream = "Generator::generate(array $callbacks, array $before, array $after, string $name, array $params): Collection"
+status = "planned"
+core = true
+
+[[ability]]
+id = "generator.parent"
+upstream = "Generator::parent(string $name, ...$params): self"
+status = "planned"
+core = true
+
+[[ability]]
+id = "generator.push"
+upstream = "Generator::push(string $title, ?string $url = null, array $data = []): self"
+status = "planned"
+core = true
+
+[[ability]]
+id = "generator.breadcrumb-object"
+upstream = "The object push() adds: title, url and the custom data merged"
+status = "planned"
+core = true
+
+[[ability]]
+id = "generator.replace"
+upstream = "Subclassing Generator to change how a trail is generated"
+status = "planned"
+core = false
+
+[[ability]]
+id = "generator.recursion"
+upstream = "A cycle in parent() recurses until PHP runs out of memory"
+status = "planned"
+core = false
+
+[[ability]]
+id = "exception.duplicate"
+upstream = "DuplicateBreadcrumbException: Breadcrumb name \"{$name}\" has already been registered"
+status = "planned"
+core = true
+
+[[ability]]
+id = "exception.invalid"
+upstream = "InvalidBreadcrumbException: Breadcrumb not found with name \"{$name}\""
+status = "planned"
+core = true
+
+[[ability]]
+id = "exception.unnamed-route"
+upstream = "UnnamedRouteException: The current route ({method} /{uri}) is not named"
+status = "planned"
+core = true
+
+[[ability]]
+id = "exception.view-not-set"
+upstream = "ViewNotSetException when config('breadcrumbs.view') is PHP-falsy"
+status = "planned"
+core = true
+
+[[ability]]
+id = "exception.base"
+upstream = "BaseException, the common parent of the four exceptions (modeled in Rust as the common Error enum)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "exception.view-not-set-message"
+upstream = "ViewNotSetException's message names config/breadcrumbs.php"
+status = "planned"
+core = false
+
+[[ability]]
+id = "exception.ignition-solutions"
+upstream = "ProvidesSolution::getSolution() on each exception, for Ignition's error page"
+status = "planned"
+core = false
+
+[[ability]]
+id = "config.view"
+upstream = "config('breadcrumbs.view'), default 'breadcrumbs::bootstrap5'"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.unnamed-route-exception"
+upstream = "config('breadcrumbs.unnamed-route-exception'), default true"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.missing-route-bound-breadcrumb-exception"
+upstream = "config('breadcrumbs.missing-route-bound-breadcrumb-exception'), default true"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.invalid-named-breadcrumb-exception"
+upstream = "config('breadcrumbs.invalid-named-breadcrumb-exception'), default true"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.view-runtime"
+upstream = "Config::set('breadcrumbs.view', ...) changes the view for later render() calls"
+status = "planned"
+core = false
+
+[[ability]]
+id = "config.files"
+upstream = "config('breadcrumbs.files'): the PHP files that define breadcrumbs, a string or a list"
+status = "planned"
+core = false
+
+[[ability]]
+id = "config.manager-class"
+upstream = "config('breadcrumbs.manager-class'): a subclass of Manager"
+status = "planned"
+core = false
+
+[[ability]]
+id = "config.generator-class"
+upstream = "config('breadcrumbs.generator-class'): a subclass of Generator, returning any collection"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider.register"
+upstream = "ServiceProvider::register(): default config and the Breadcrumbs manager singleton (generator wiring is owned by Breadcrumbs; see config.generator-class)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "provider.views"
+upstream = "loadViewsFrom(resources/views, 'breadcrumbs'): the breadcrumbs:: namespace, with application overrides"
+status = "planned"
+core = true
+
+[[ability]]
+id = "provider.other-package"
+upstream = "Another package defining breadcrumbs from its provider's boot(Manager $breadcrumbs)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider.deferred"
+upstream = "DeferrableProvider with provides(): the definitions file loads when the Manager is first resolved"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider.discovery"
+upstream = "Composer extra.laravel: automatic provider registration and the Breadcrumbs alias"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider.publish-config"
+upstream = "vendor:publish --tag=breadcrumbs-config"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider.publish-views"
+upstream = "vendor:publish --tag=breadcrumbs-views"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider.register-breadcrumbs"
+upstream = "ServiceProvider::registerBreadcrumbs(): loads the configured definition files"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider.custom-child"
+upstream = "A child class of the provider overriding registerBreadcrumbs()"
+status = "planned"
+core = false
+
+[[ability]]
+id = "view.bootstrap4"
+upstream = "breadcrumbs::bootstrap4"
+status = "planned"
+core = false
+
+[[ability]]
+id = "view.bootstrap5"
+upstream = "breadcrumbs::bootstrap5, the default view"
+status = "planned"
+core = true
+
+[[ability]]
+id = "view.bulma"
+upstream = "breadcrumbs::bulma"
+status = "planned"
+core = false
+
+[[ability]]
+id = "view.foundation6"
+upstream = "breadcrumbs::foundation6"
+status = "planned"
+core = false
+
+[[ability]]
+id = "view.json-ld"
+upstream = "breadcrumbs::json-ld: JSON-LD structured data, with Request::fullUrl() for a breadcrumb without a URL"
+status = "planned"
+core = true
+
+[[ability]]
+id = "view.json-ld.full-url-outside-a-request"
+upstream = "Request::fullUrl() also on a 404 page, in a console command and anywhere else a view renders"
+status = "planned"
+core = false
+
+[[ability]]
+id = "view.materialize"
+upstream = "breadcrumbs::materialize"
+status = "planned"
+core = false
+
+[[ability]]
+id = "view.tailwind"
+upstream = "breadcrumbs::tailwind"
+status = "planned"
+core = true
+
+[[ability]]
+id = "view.uikit"
+upstream = "breadcrumbs::uikit"
+status = "planned"
+core = false
+
+[[ability]]
+id = "view.json-ld.script-escaping"
+upstream = "json-ld writes < and > as they are, with json_encode's default flags"
+status = "planned"
+core = false
+
+[[ability]]
+id = "route-bound.render"
+upstream = "generate() with no name uses the current route's name and parameters"
+status = "planned"
+core = true
+
+[[ability]]
+id = "route-bound.parameters"
+upstream = "The current route's parameters in parameter-name order, domain first, absent optional parameters as null"
+status = "planned"
+core = true
+
+[[ability]]
+id = "route-bound.errors-404"
+upstream = "A request that matched no route takes the name errors.404"
+status = "planned"
+core = true
+
+[[ability]]
+id = "route-bound.model-binding"
+upstream = "Route model binding: the definition receives the bound models"
+status = "planned"
+core = false
+
+[[ability]]
+id = "route-bound.identity"
+upstream = "A route's name is independent of its action"
+status = "planned"
+core = false
+
+[[ability]]
+id = "facade.templates"
+upstream = "The Breadcrumbs facade in Blade: render(), view(), generate(), exists() and current()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "blade.output"
+upstream = "{{ Breadcrumbs::render() }} prints the view's HTML unescaped, in a page and in a layout section"
+status = "planned"
+core = true
