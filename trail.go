@@ -184,13 +184,10 @@ func paramEqual(x, y any) bool {
 	case reflect.Pointer, reflect.UnsafePointer, reflect.Chan:
 		return vx.Pointer() == vy.Pointer()
 	case reflect.Func:
-		if vx.IsNil() || vy.IsNil() {
-			return vx.IsNil() && vy.IsNil()
-		}
-		return vx.Pointer() == vy.Pointer()
+		return vx.IsNil() && vy.IsNil()
 	}
-	if vx.Type().Comparable() {
-		return x == y
+	if vx.Comparable() && vy.Comparable() {
+		return vx.Equal(vy)
 	}
 	return reflect.DeepEqual(x, y)
 }

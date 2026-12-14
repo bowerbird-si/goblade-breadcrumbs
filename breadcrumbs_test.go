@@ -287,13 +287,33 @@ func TestGateRegressions(t *testing.T) {
 		}
 	})
 
-	t.Run("repeated-func-is-cycle", func(t *testing.T) {
-		fn := func() {}
+	t.Run("distinct-closures-not-cycle", func(t *testing.T) {
+		makeFn := func(n int) func() int { return func() int { return n } }
 		b := breadcrumbs.New()
-		check(t, b.For("loop", func(tr *breadcrumbs.Trail, params ...any) error {
-			return tr.Parent("loop", params[0])
+		check(t, b.For("step", func(tr *breadcrumbs.Trail, params ...any) error {
+			n := params[0].(func() int)()
+			if n > 0 {
+				if err := tr.Parent("step", makeFn(n-1)); err != nil {
+					return err
+				}
+			}
+			tr.Push(fmt.Sprintf("Step %d", n))
+			return nil
 		}))
-		_, err := b.Generate(t.Context(), "loop", fn)
+		crumbs, err := b.Generate(t.Context(), "step", makeFn(2))
+		check(t, err)
+		if len(crumbs) != 3 || crumbs[0].Title != "Step 0" || crumbs[2].Title != "Step 2" {
+			t.Fatalf("got %+v", crumbs)
+		}
+	})
+
+	t.Run("struct-with-slice-in-any-no-panic", func(t *testing.T) {
+		type box struct{ V any }
+		b := breadcrumbs.New()
+		check(t, b.For("box", func(tr *breadcrumbs.Trail, params ...any) error {
+			return tr.Parent("box", params[0])
+		}))
+		_, err := b.Generate(t.Context(), "box", box{V: []int{1, 2}})
 		if !errors.Is(err, breadcrumbs.ErrCycle) {
 			t.Fatalf("got %v, want ErrCycle", err)
 		}
