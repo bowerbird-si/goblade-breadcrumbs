@@ -202,7 +202,7 @@ func (b *Breadcrumbs) generate(ctx context.Context, config Config, name string, 
 	b.mu.RUnlock()
 	crumbs, err := generator(ctx, defs, name, slices.Clone(params)...)
 	var missing *Error
-	if errors.As(err, &missing) && missing.Kind == ErrInvalid {
+	if errors.As(err, &missing) && missing != nil && missing.Kind == ErrInvalid {
 		if (bound && !config.MissingRouteBoundBreadcrumbException) || (!bound && !config.InvalidNamedBreadcrumbException) {
 			return []Crumb{}, nil
 		}

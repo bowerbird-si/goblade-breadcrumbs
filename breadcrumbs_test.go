@@ -263,3 +263,94 @@ func TestEmptyNameReserved(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestGateRegressions(t *testing.T) {
+	t.Run("distinct-pointers-not-cycle", func(t *testing.T) {
+		parent, child := new(1), new(1)
+		b := breadcrumbs.New()
+		check(t, b.For("node", func(tr *breadcrumbs.Trail, params ...any) error {
+			p := params[0].(*int)
+			if p == child {
+				if err := tr.Parent("node", parent); err != nil {
+					return err
+				}
+				tr.Push("Child")
+				return nil
+			}
+			tr.Push("Parent")
+			return nil
+		}))
+		crumbs, err := b.Generate(t.Context(), "node", child)
+		check(t, err)
+		if len(crumbs) != 2 || crumbs[0].Title != "Parent" || crumbs[1].Title != "Child" {
+			t.Fatalf("got %+v", crumbs)
+		}
+	})
+
+	t.Run("repeated-func-is-cycle", func(t *testing.T) {
+		fn := func() {}
+		b := breadcrumbs.New()
+		check(t, b.For("loop", func(tr *breadcrumbs.Trail, params ...any) error {
+			return tr.Parent("loop", params[0])
+		}))
+		_, err := b.Generate(t.Context(), "loop", fn)
+		if !errors.Is(err, breadcrumbs.ErrCycle) {
+			t.Fatalf("got %v, want ErrCycle", err)
+		}
+	})
+
+	t.Run("empty-vs-nil-slice-single-call", func(t *testing.T) {
+		calls := 0
+		b := breadcrumbs.New()
+		check(t, b.For("x", func(tr *breadcrumbs.Trail, _ ...any) error {
+			calls++
+			return tr.Parent("x")
+		}))
+		_, err := b.Generate(t.Context(), "x", []any{}...)
+		if !errors.Is(err, breadcrumbs.ErrCycle) || calls != 1 {
+			t.Fatalf("got err=%v calls=%d; want ErrCycle and 1 call", err, calls)
+		}
+	})
+
+	t.Run("typed-nil-error-no-panic", func(t *testing.T) {
+		b := breadcrumbs.New()
+		check(t, b.For("nilerr", func(*breadcrumbs.Trail, ...any) error {
+			var err *breadcrumbs.Error
+			return err
+		}))
+		_, err := b.Generate(t.Context(), "nilerr")
+		if err == nil {
+			t.Fatal("expected typed-nil error to be returned")
+		}
+	})
+
+	t.Run("explicit-zero-view-in-blade", func(t *testing.T) {
+		loader := goblade.MemoryLoader(map[string]string{
+			"0":    "zero:@foreach(c in breadcrumbs){{ c.title }}@endforeach()",
+			"page": "@breadcrumbs_view('0', 'home')",
+		})
+		b := breadcrumbs.New(goblade.WithLoader(loader))
+		registerTitle(t, b, "home")
+		direct, err := b.View(t.Context(), "0", "home")
+		check(t, err)
+		engine := goblade.New(append([]goblade.Option{goblade.WithLoader(loader)}, b.BladeOptions()...)...)
+		viaBlade, err := engine.Render("page", nil, goblade.WithContext(t.Context()))
+		check(t, err)
+		if direct != "zero:home" || viaBlade != "zero:home" {
+			t.Fatalf("direct=%q viaBlade=%q", direct, viaBlade)
+		}
+	})
+
+	t.Run("quoted-name-error-messages", func(t *testing.T) {
+		b := breadcrumbs.New()
+		_, err := b.Generate(t.Context(), `x"y`)
+		if err == nil || err.Error() != `Breadcrumb not found with name "x"y"` {
+			t.Fatalf("invalid message: %v", err)
+		}
+		registerTitle(t, b, `x"y`)
+		dup := b.For(`x"y`, func(*breadcrumbs.Trail, ...any) error { return nil })
+		if dup == nil || dup.Error() != `Breadcrumb name "x"y" has already been registered` {
+			t.Fatalf("duplicate message: %v", dup)
+		}
+	})
+}

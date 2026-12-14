@@ -139,13 +139,18 @@ func assertResult(t *testing.T, label string, got, want oracleResult) {
 	if !reflect.DeepEqual(got.Exception, want.Exception) {
 		t.Fatalf("%s exception got %+v, want %+v", label, showException(got.Exception), showException(want.Exception))
 	}
-	var actual, expected any
-	if got.Out != nil {
-		must(t, json.Unmarshal(got.Out, &actual))
+	decode := func(raw json.RawMessage) any {
+		if raw == nil {
+			return nil
+		}
+		dec := json.NewDecoder(bytes.NewReader(raw))
+		dec.UseNumber()
+		var value any
+		must(t, dec.Decode(&value))
+		return value
 	}
-	if want.Out != nil {
-		must(t, json.Unmarshal(want.Out, &expected))
-	}
+	actual := decode(got.Out)
+	expected := decode(want.Out)
 	if (got.Out == nil) != (want.Out == nil) || !reflect.DeepEqual(actual, expected) {
 		t.Fatalf("%s got %s\nwant %s", label, got.Out, want.Out)
 	}
@@ -161,7 +166,7 @@ func showException(e *exception) exception {
 func exceptionOf(t *testing.T, err error) *exception {
 	t.Helper()
 	var detail *breadcrumbs.Error
-	if !errors.As(err, &detail) {
+	if !errors.As(err, &detail) || detail == nil {
 		// GoBlade exposes callback errors through Is, while Unwrap returns
 		// the engine's error kind. Its Message carries the callback message.
 		var bladeErr *goblade.Error
@@ -275,7 +280,10 @@ func runCase(t *testing.T, c fixtureCase) (any, error) {
 }
 
 func configureCase(b *breadcrumbs.Breadcrumbs, values object) {
-	cfg := breadcrumbs.DefaultConfig()
+	if len(values) == 0 {
+		return
+	}
+	cfg := b.Config()
 	for k, v := range values {
 		switch k {
 		case "breadcrumbs.view":
@@ -419,10 +427,14 @@ func providerProbe(t *testing.T, b *breadcrumbs.Breadcrumbs, ctx context.Context
 		must(t, b.For("alias", push("Alias", "/alias")))
 		return b.Render(ctx, "alias")
 	case "render":
-		app := openApp(t, b, files, framework.Options{
-			Register: func(*framework.Registrar) error {
+		var extraPkg framework.Package
+		switch c.ID {
+		case "other-package", "child-provider":
+			extraPkg = packageFunc(func(*framework.Registrar) error {
 				return b.For("home", push("Home", "/"))
-			},
+			})
+		}
+		opts := framework.Options{
 			Routes: framework.Routes{Web: func(rt *routing.Router, _ *config.Config) {
 				rt.Get("/", func(r *web.Request) *web.Response {
 					html, err := adapter.Render(r, "home")
@@ -432,7 +444,15 @@ func providerProbe(t *testing.T, b *breadcrumbs.Breadcrumbs, ctx context.Context
 					return web.HTML(html)
 				})
 			}},
-		})
+		}
+		if extraPkg != nil {
+			opts.Packages = []framework.Package{extraPkg}
+		} else {
+			opts.Register = func(*framework.Registrar) error {
+				return b.For("home", push("Home", "/"))
+			}
+		}
+		app := openApp(t, b, files, opts)
 		w := httptest.NewRecorder()
 		app.ServeHTTP(w, httptest.NewRequest("GET", "http://localhost/", nil))
 		if w.Code != 200 {
@@ -445,6 +465,10 @@ func providerProbe(t *testing.T, b *breadcrumbs.Breadcrumbs, ctx context.Context
 	}
 }
 
+type packageFunc func(*framework.Registrar) error
+
+func (fn packageFunc) Register(app *framework.Registrar) error { return fn(app) }
+
 func openApp(t *testing.T, b *breadcrumbs.Breadcrumbs, files fstest.MapFS, options framework.Options) *framework.App {
 	t.Helper()
 	options.Env = config.NewEnv(map[string]string{
@@ -452,7 +476,7 @@ func openApp(t *testing.T, b *breadcrumbs.Breadcrumbs, files fstest.MapFS, optio
 		"SESSION_DRIVER": "memory",
 	})
 	options.Logger = slog.New(slog.NewTextHandler(io.Discard, nil))
-	options.Packages = []framework.Package{adapter.Package(b, blade.WithFS(files))}
+	options.Packages = append([]framework.Package{adapter.Package(b, blade.WithFS(files))}, options.Packages...)
 	options.Middleware = func(m *framework.Middleware, _ *config.Config) {
 		m.Remove(middleware.EncryptCookies{})
 		m.Replace(middleware.TrustHosts{Hosts: []string{"localhost", "*.example.com"}})
@@ -639,5 +663,31 @@ func TestLaravelBladeOption(t *testing.T) {
 	app.ServeHTTP(w, httptest.NewRequest("GET", "http://localhost/page/7", nil))
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "Page 7</li>") {
 		t.Fatalf("got %d %q", w.Code, w.Body)
+	}
+}
+
+func TestJSONLDCanonicalFullURL(t *testing.T) {
+	b := breadcrumbs.New()
+	must(t, b.For("root", push("Now", "")))
+	app := openApp(t, b, fstest.MapFS{}, framework.Options{
+		Routes: framework.Routes{Web: func(rt *routing.Router, _ *config.Config) {
+			rt.Get("/", func(r *web.Request) *web.Response {
+				html, err := adapter.View(r, "breadcrumbs::json-ld", "")
+				if err != nil {
+					return web.Fail(err)
+				}
+				return web.HTML(html)
+			}).Name("root")
+		}},
+	})
+	for _, tc := range []struct{ uri, wantID string }{
+		{"http://localhost/", `"@id":"http:\/\/localhost"`},
+		{"http://localhost/?z=1&a=2", `"@id":"http:\/\/localhost\/?a=2&z=1"`},
+	} {
+		w := httptest.NewRecorder()
+		app.ServeHTTP(w, httptest.NewRequest("GET", tc.uri, nil))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), tc.wantID) {
+			t.Fatalf("%s: got %d %s, want %s", tc.uri, w.Code, w.Body.String(), tc.wantID)
+		}
 	}
 }

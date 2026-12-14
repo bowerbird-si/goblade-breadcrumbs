@@ -3,6 +3,7 @@ package laravel
 
 import (
 	"context"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -79,7 +80,7 @@ func WithRequest(r *web.Request) *web.Request {
 		}
 	}
 	ctx := breadcrumbs.WithRoute(r.Context(), breadcrumbs.Route{
-		Name: route.Name, Method: method, URI: route.URI, Params: params, FullURL: r.FullURL(),
+		Name: route.Name, Method: method, URI: route.URI, Params: params, FullURL: canonicalFullURL(r.FullURL()),
 	})
 	return r.WithContext(rendererContext(bladeapp.WithRequest(ctx, r)))
 }
@@ -97,11 +98,26 @@ func View(ctx context.Context, view, name string, params ...any) (string, error)
 
 func rendererContext(ctx context.Context) context.Context {
 	if r, ok := ctx.(*web.Request); ok {
-		ctx = breadcrumbs.WithFullURL(bladeapp.WithRequest(ctx, r), r.FullURL())
+		ctx = breadcrumbs.WithFullURL(bladeapp.WithRequest(ctx, r), canonicalFullURL(r.FullURL()))
 	}
 	return breadcrumbs.WithRenderer(ctx, func(ctx context.Context, name string, data map[string]any) (string, error) {
 		return bladeapp.Render(ctx, name, data)
 	})
+}
+
+func canonicalFullURL(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return raw
+	}
+	if u.RawQuery != "" {
+		if q, err := url.ParseQuery(u.RawQuery); err == nil {
+			u.RawQuery = q.Encode()
+		}
+	} else if u.Path == "/" {
+		u.Path = ""
+	}
+	return u.String()
 }
 
 func parameterNames(pattern string) []string {

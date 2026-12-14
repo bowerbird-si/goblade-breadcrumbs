@@ -78,7 +78,7 @@ Install `crumbapp.Package(b)` in Laravel for Go and use `@breadcrumbs_render()` 
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-13 tests · 207 PHP fixtures · 3 fuzz targets (counted by `kit readme`)
+15 tests · 207 PHP fixtures · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

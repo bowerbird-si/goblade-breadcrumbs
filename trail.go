@@ -120,7 +120,7 @@ func (t *Trail) Parent(name string, params ...any) error {
 		return err
 	}
 	for _, active := range t.stack {
-		if active.name == name && reflect.DeepEqual(active.params, params) {
+		if active.name == name && paramsEqual(active.params, params) {
 			t.err = &Error{Kind: ErrCycle, Name: name}
 			return t.err
 		}
@@ -158,4 +158,39 @@ func (t *Trail) Result() ([]Crumb, error) {
 		return nil, err
 	}
 	return slices.Clone(t.crumbs), nil
+}
+
+func paramsEqual(a, b []any) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !paramEqual(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func paramEqual(x, y any) bool {
+	if x == nil || y == nil {
+		return x == nil && y == nil
+	}
+	vx, vy := reflect.ValueOf(x), reflect.ValueOf(y)
+	if vx.Type() != vy.Type() {
+		return false
+	}
+	switch vx.Kind() {
+	case reflect.Pointer, reflect.UnsafePointer, reflect.Chan:
+		return vx.Pointer() == vy.Pointer()
+	case reflect.Func:
+		if vx.IsNil() || vy.IsNil() {
+			return vx.IsNil() && vy.IsNil()
+		}
+		return vx.Pointer() == vy.Pointer()
+	}
+	if vx.Type().Comparable() {
+		return x == y
+	}
+	return reflect.DeepEqual(x, y)
 }

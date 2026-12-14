@@ -36,7 +36,17 @@ func main() {
 }
 ```
 
-This prints `Home /`. Replace `Generate(ctx, "home")` with `Render(ctx, "home")` to get Bootstrap 5 markup. `For` returns `ErrDuplicate` on a second registration of the same name.
+This prints `Home /`. To render Bootstrap 5 markup instead, call `Render` and print the returned HTML string:
+
+```go
+html, err := b.Render(context.Background(), "home")
+if err != nil {
+	panic(err)
+}
+fmt.Print(html)
+```
+
+`For` returns `ErrDuplicate` on a second registration of the same name.
 
 ## Install in Laravel for Go
 

@@ -43,9 +43,9 @@ type Error struct {
 func (e *Error) Error() string {
 	switch e.Kind {
 	case ErrDuplicate:
-		return fmt.Sprintf("Breadcrumb name %q has already been registered", e.Name)
+		return fmt.Sprintf(`Breadcrumb name "%s" has already been registered`, e.Name)
 	case ErrInvalid:
-		return fmt.Sprintf("Breadcrumb not found with name %q", e.Name)
+		return fmt.Sprintf(`Breadcrumb not found with name "%s"`, e.Name)
 	case ErrUnnamedRoute:
 		return fmt.Sprintf("The current route (%s /%s) is not named", e.Method, strings.TrimPrefix(e.URI, "/"))
 	}

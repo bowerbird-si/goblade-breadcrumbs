@@ -139,13 +139,13 @@ func (b *Breadcrumbs) directive(d *goblade.DirectiveContext, explicitView bool) 
 		if len(args) == 0 {
 			return goblade.HTML{}, fmt.Errorf("%w: expected a view name", ErrArgument)
 		}
-		view, _ = args[0].Value.(string)
-		args = args[1:]
-	}
-	if view == "" || view == "0" {
-		if explicitView {
+		var ok bool
+		view, ok = args[0].Value.(string)
+		if !ok || view == "" {
 			return goblade.HTML{}, fmt.Errorf("%w: expected a view name", ErrArgument)
 		}
+		args = args[1:]
+	} else if view == "" || view == "0" {
 		return goblade.HTML{}, &Error{Kind: ErrViewNotSet}
 	}
 	values := make([]any, len(args))
