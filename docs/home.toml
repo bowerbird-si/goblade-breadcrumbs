@@ -1,0 +1,29 @@
+tagline = "Breadcrumb trails for GoBlade and Laravel for Go."
+lead = "Define trails once, connect them to named routes, and render them with Bootstrap, Bulma, Foundation, Materialize, Tailwind, UIkit, or JSON-LD. The conformance suite replays 207 PHP cases."
+install = "go get github.com/bowerbird-si/goblade-breadcrumbs"
+
+[[feature]]
+title = "Named trails"
+text = "Compose parent trails and add a page with its title, URL, and optional view data."
+
+[[feature]]
+title = "Laravel for Go routes"
+text = "Use the matched route name and its domain and path parameters to select a trail."
+
+[[feature]]
+title = "Embedded Blade views"
+text = "Use one of seven HTML templates or render structured data with the JSON-LD view."
+
+[[example]]
+title = "Render from a Blade layout"
+lang = "blade"
+code = '''
+@breadcrumbs_render()
+'''
+
+[[example]]
+title = "Select Tailwind for one render"
+lang = "blade"
+code = '''
+@breadcrumbs_view('breadcrumbs::tailwind', 'home')
+'''

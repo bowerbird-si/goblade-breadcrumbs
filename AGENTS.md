@@ -11,6 +11,9 @@ matching one before you start:
 | Port an ability, build order, tandem ports | `port-package` |
 | Conformance cases, fixtures, `parity.toml` | `php-parity` |
 | A new release of diglactic/laravel-breadcrumbs | `track-upstream` |
+| `laravel/` | Laravel for Go adapter and PHP conformance replay |
+| `views/` | Embedded GoBlade views in the breadcrumbs namespace |
+| `testdata/cases/` | Input cases copied from the upstream fixture owner |
 | `docs/` | `package-docs` |
 | The README, badges, claims | `readme` |
 | Version bumps, changelog, deprecations | `versioning` |
@@ -28,6 +31,8 @@ matching one before you start:
   with `scripts/kit parity sync`, never edit them, and keep the owner's ability ids.
 - Implement from behaviour. diglactic/laravel-breadcrumbs is MIT-licensed and may be translated, keeping
   its licence text in `NOTICE`; never port from php-src.
+- Run tests with `go test ./...`. The Laravel tests replay all 207 PHP cases.
+- Update `testdata/divergences.json` when a deliberate difference changes. It pins the PHP and Go outcomes.
 - Vendored skills in `.agents/skills/` are never edited here; `kit upgrade` replaces them.
 - No telemetry, no network calls the package's purpose doesn't need.
 - Maintainers' commits and pull requests carry no AI attribution: no `Co-Authored-By:` trailer naming an AI
@@ -40,7 +45,10 @@ matching one before you start:
 
 | Path | What |
 | --- | --- |
-| `*.go` | The package `gobladebreadcrumbs` |
+| `*.go` | The package `breadcrumbs` |
+| `laravel/` | Laravel for Go adapter and PHP conformance replay |
+| `views/` | Embedded GoBlade views in the breadcrumbs namespace |
+| `testdata/cases/` | Input cases copied from the upstream fixture owner |
 | `docs/` | User documentation, published on oss.bowerbird.si |
 | `design/` | Specs, decisions, threat model |
 | `testdata/conformance/` | The shared PHP fixtures, copied from their owner |

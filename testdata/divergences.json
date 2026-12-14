@@ -1,0 +1,120 @@
+{
+  "defaults": {
+    "php": {
+      "out": {
+        "view": "breadcrumbs::bootstrap5",
+        "files": "routes/breadcrumbs.php",
+        "unnamed-route-exception": true,
+        "missing-route-bound-breadcrumb-exception": true,
+        "invalid-named-breadcrumb-exception": true,
+        "manager-class": "Diglactic\\Breadcrumbs\\Manager",
+        "generator-class": "Diglactic\\Breadcrumbs\\Generator"
+      }
+    },
+    "go": {
+      "out": {
+        "view": "breadcrumbs::bootstrap5",
+        "unnamed-route-exception": true,
+        "missing-route-bound-breadcrumb-exception": true,
+        "invalid-named-breadcrumb-exception": true
+      }
+    }
+  },
+  "generator-binding-default": {
+    "php": {
+      "out": "Diglactic\\Breadcrumbs\\Generator"
+    },
+    "go": {
+      "out": [
+        "default-generator"
+      ]
+    }
+  },
+  "generator-binding-custom": {
+    "php": {
+      "out": "BreadcrumbsOracle\\CustomGenerator"
+    },
+    "go": {
+      "out": [
+        "custom-generator"
+      ]
+    }
+  },
+  "files-default": {
+    "php": {
+      "out": true
+    },
+    "go": {
+      "out": false
+    }
+  },
+  "deferred-loading": {
+    "php": {
+      "out": {
+        "loaded_before": false,
+        "loaded_after": true,
+        "exception": {
+          "class": "LogicException",
+          "message": "Breadcrumbs were loaded too early"
+        }
+      }
+    },
+    "go": {
+      "out": {
+        "before_registration": false,
+        "after_registration": true
+      }
+    }
+  },
+  "publish": {
+    "php": {
+      "out": {
+        "groups": [
+          "breadcrumbs-config",
+          "breadcrumbs-views"
+        ],
+        "views": [
+          "views"
+        ],
+        "config": [
+          "breadcrumbs.php"
+        ]
+      }
+    },
+    "go": {
+      "out": {
+        "loader_has_view": true
+      }
+    }
+  },
+  "route-fallback": {
+    "php": {
+      "exception": {
+        "class": "Diglactic\\Breadcrumbs\\Exceptions\\UnnamedRouteException",
+        "message": "The current route (GET /{fallbackPlaceholder}) is not named"
+      }
+    },
+    "go": {
+      "exception": {
+        "class": "Diglactic\\Breadcrumbs\\Exceptions\\UnnamedRouteException",
+        "message": "The current route (GET /{fallback...}) is not named"
+      }
+    }
+  },
+  "json-ld-escape": {
+    "php": {
+      "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\\/search?q=a&b=\\\"c\\\"\",\"name\":\"Tom & \\\"Jerry\\\" <b>'x'<\\/b>\",\"image\":null}},{\"@type\":\"ListItem\",\"position\":2,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"<\\/script><!--\",\"image\":null}}]}</script>\n"
+    },
+    "go": {
+      "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\\/search?q=a&b=\\\"c\\\"\",\"name\":\"Tom & \\\"Jerry\\\" \\u003Cb\\u003E'x'\\u003C\\/b\\u003E\",\"image\":null}},{\"@type\":\"ListItem\",\"position\":2,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"\\u003C\\/script\\u003E\\u003C!--\",\"image\":null}}]}</script>\n"
+    }
+  },
+  "json-ld-image-nested": {
+    "php": {
+      "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":{\"url\":\"http:\\/\\/localhost\\/i.png\",\"width\":640,\"tags\":[\"a\",\"b\"]}}}]}</script>\n"
+    },
+    "go": {
+      "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":{\"tags\":[\"a\",\"b\"],\"url\":\"http:\\/\\/localhost\\/i.png\",\"width\":640}}}]}</script>\n"
+    }
+  }
+}

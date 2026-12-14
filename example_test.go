@@ -1,13 +1,24 @@
-package gobladebreadcrumbs_test
+package breadcrumbs_test
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/bowerbird-si/goblade-breadcrumbs"
 )
 
-// The quick start: the README shows this example, and CI runs it.
 func Example() {
-	fmt.Println(gobladebreadcrumbs.Version != "")
-	// Output: true
+	b := breadcrumbs.New()
+	if err := b.For("home", func(t *breadcrumbs.Trail, _ ...any) error {
+		t.PushLink("Home", "/")
+		return nil
+	}); err != nil {
+		panic(err)
+	}
+	crumbs, err := b.Generate(context.Background(), "home")
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(crumbs[0].Title, *crumbs[0].URL)
+	// Output: Home /
 }
