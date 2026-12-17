@@ -19,7 +19,7 @@ Use `b.View(ctx, "breadcrumbs::tailwind", "home")` or `@breadcrumbs_view('breadc
 
 ## Make or override a view
 
-In Laravel for Go, add your own view under `resources/blade` or to the filesystem passed to `bladeapp.WithFS`. In GoBlade v0.8.0, debug mode (`APP_DEBUG=true`) reads from the live `resources/blade` directory on disk even when `bladeapp.WithFS` is supplied. A file at `vendor/breadcrumbs/bootstrap5.blade.html` inside the active view root overrides the bundled Bootstrap 5 view. For a standalone manager, use `goblade.WithPrependedLoader` with your own loader to give it priority over the bundled templates.
+In Laravel for Go, add your own view under `resources/blade` or to the filesystem passed to `bladeapp.WithFS`. In GoBlade v0.9.0, debug mode (`APP_DEBUG=true`) reads from the live `resources/blade` directory on disk even when `bladeapp.WithFS` is supplied. A file at `vendor/breadcrumbs/bootstrap5.blade.html` inside the active view root overrides the bundled Bootstrap 5 view. For a standalone manager, use `goblade.WithPrependedLoader` with your own loader to give it priority over the bundled templates.
 
 The view receives `breadcrumbs`, a list of crumb objects with the fields `title`, `url`, and any custom data.
 

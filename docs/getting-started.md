@@ -1,6 +1,6 @@
 # Getting started
 
-Use Go 1.27 or later. Rendering uses GoBlade, and the optional Laravel adapter supports Laravel for Go v0.3.0.
+Use Go 1.27 or later. Rendering uses GoBlade, and the optional Laravel adapter supports Laravel for Go v0.4.0.
 
 ## Install
 
